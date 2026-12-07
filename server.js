@@ -1,46 +1,58 @@
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
-const db = require('./database.js');
+const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware to parse JSON and serve static files (HTML/CSS)
+// Check if variables exist
+if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) {
+  console.error("❌ MISSING ENVIRONMENT VARIABLES");
+}
+
+const supabase = createClient(
+  process.env.SUPABASE_URL || '',
+  process.env.SUPABASE_KEY || ''
+);
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// API: Create a new invoice
-app.post('/api/invoices', (req, res) => {
+app.post('/api/invoices', async (req, res) => {
   const { client_email, client_name, amount, due_date } = req.body;
 
   if (!client_email || !client_name || !amount || !due_date) {
     return res.status(400).json({ error: 'All fields are required' });
   }
 
-  const query = `INSERT INTO invoices (client_email, client_name, amount, due_date) VALUES (?, ?, ?, ?)`;
+  const { data, error } = await supabase
+    .from('invoices')
+    .insert([{ client_email, client_name, amount, due_date }])
+    .select();
+
+  if (error) {
+    console.error("Supabase Error:", error); // THIS WILL PRINT TO VERCEL LOGS
+    return res.status(500).json({ error: error.message });
+  }
   
-  db.run(query, [client_email, client_name, amount, due_date], function(err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.status(201).json({ 
-      message: 'Invoice created successfully!', 
-      invoiceId: this.lastID 
-    });
-  });
+  res.status(201).json({ message: 'Invoice created successfully!', invoice: data[0] });
 });
 
-// API: Get all invoices
-app.get('/api/invoices', (req, res) => {
-  db.all(`SELECT * FROM invoices ORDER BY created_at DESC`, [], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows);
-  });
+app.get('/api/invoices', async (req, res) => {
+  const { data, error } = await supabase
+    .from('invoices')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error("Supabase Error:", error); // THIS WILL PRINT TO VERCEL LOGS
+    return res.status(500).json({ error: error.message });
+  }
+  
+  res.json(data);
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 Late Fee Enforcer running on http://localhost:${PORT}`);
+  console.log(`🚀 Capy. running on http://localhost:${PORT}`);
 });
