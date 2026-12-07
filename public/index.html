@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capy.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #050505;
+      --white: #ffffff;
+      --gray: #e5e5e5;
+      --dark-gray: #1a1a1a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Space Mono', monospace;
+      background-color: var(--white);
+      color: var(--black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* --- CAPYBARA CSS ART --- */
+    .capy-container {
+      margin-top: 40px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .capybara {
+      width: 120px;
+      height: 120px;
+      background-color: var(--black);
+      position: relative;
+      border-radius: 40px 40px 20px 20px;
+      box-shadow: 8px 8px 0px var(--gray);
+    }
+
+    /* Ears */
+    .capybara::before, .capybara::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: var(--black);
+      border-radius: 50%;
+      top: -10px;
+    }
+    .capybara::before { left: 15px; }
+    .capybara::after { right: 15px; }
+
+    /* Eyes */
+    .eye {
+      width: 12px;
+      height: 12px;
+      background-color: var(--white);
+      border-radius: 50%;
+      position: absolute;
+      top: 40px;
+    }
+    .eye.left { left: 30px; }
+    .eye.right { right: 30px; }
+    
+    .eye::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      background-color: var(--black);
+      border-radius: 50%;
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      animation: blink 5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 96%, 98% { transform: scaleY(1); }
+      97% { transform: scaleY(0); }
+    }
+
+    /* Nose */
+    .nose {
+      width: 24px;
+      height: 12px;
+      background-color: var(--white);
+      border-radius: 12px;
+      position: absolute;
+      bottom: 30px;
+      left: 48px;
+    }
+
+    /* --- MAIN LAYOUT --- */
+    .container {
+      width: 100%;
+      max-width: 800px;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -2px;
+      margin-bottom: 10px;
+      text-transform: lowercase;
+    }
+
+    h1 span {
+      color: var(--white);
+      background-color: var(--black);
+      padding: 0 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 1rem;
+      color: var(--dark-gray);
+      margin-bottom: 40px;
+      font-style: italic;
+    }
+
+    .card {
+      background: var(--white);
+      border: 2px solid var(--black);
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 8px 8px 0px var(--black);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.2s; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translate(-4px, -4px);
+      box-shadow: 12px 12px 0px var(--black);
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-bottom: 2px solid var(--black);
+      padding-bottom: 10px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    input {
+      font-family: inherit;
+      background: var(--white);
+      border: 2px solid var(--black);
+      padding: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input:focus {
+      background: var(--gray);
+    }
+
+    button {
+      font-family: inherit;
+      grid-column: 1 / -1;
+      background: var(--black);
+      color: var(--white);
+      border: 2px solid var(--black);
+      padding: 15px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 15px 10px;
+      border-bottom: 2px solid var(--gray);
+      font-size: 0.95rem;
+    }
+
+    th {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 2px solid var(--black);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .status-PENDING { 
+      color: var(--black); 
+      font-weight: bold;
+    }
+    .status-PAID { 
+      color: var(--white);
+      background: var(--black);
+      padding: 2px 6px;
+      font-size: 0.8rem;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 600px) {
+      form { grid-template-columns: 1fr; }
+      h1 { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="capy-container">
+    <div class="capybara">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+      <div class="nose"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>capy<span>.</span></h1>
+    <p class="subtitle">The polite way to enforce late fees.</p>
+
+    <div class="card">
+      <h2>New Invoice</h2>
+      <form id="invoiceForm">
+        <div class="form-group">
+          <input type="text" id="clientName" placeholder="Client Name" required>
+        </div>
+        <div class="form-group">
+          <input type="email" id="clientEmail" placeholder="Client Email" required>
+        </div>
+        <div class="form-group">
+          <input type="number" id="amount" placeholder="Amount ($)" required>
+        </div>
+        <div class="form-group">
+          <input type="date" id="dueDate" required>
+        </div>
+        <button type="submit">Create Invoice</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Active Invoices</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Amount</th>
+            <th>Due Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="invoiceList">
+          <!-- Invoices go here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function loadInvoices() {
+      const res = await fetch('/api/invoices');
+      const invoices = await res.json();
+      const tbody = document.getElementById('invoiceList');
+      tbody.innerHTML = '';
+      
+      if (invoices.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: #888;">No invoices yet. Capy is waiting.</td></tr>`;
+        return;
+      }
+
+      invoices.forEach(inv => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${inv.client_name}</td>
+            <td>$${inv.amount}</td>
+            <td>${inv.due_date}</td>
+            <td class="status-${inv.status}">${inv.status}</td>
+          </tr>
+        `;
+      });
+    }
+
+    document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        client_name: document.getElementById('clientName').value,
+        client_email: document.getElementById('clientEmail').value,
+        amount: document.getElementById('amount').value,
+        due_date: document.getElementById('dueDate').value
+      };
+
+      await fetch('/api/invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      e.target.reset();
+      loadInvoices();
+    });
+
+    loadInvoices();
+  </script>
+</body>
+</html>
