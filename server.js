@@ -1,58 +1,64 @@
-require('dotenv').config();
 const express = require('express');
 const path = require('path');
-const { createClient } = require('@supabase/supabase-js');
+const db = require('./database.js');
+const nodemailer = require('nodemailer');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
 
-// Check if variables exist
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) {
-  console.error("❌ MISSING ENVIRONMENT VARIABLES");
-}
+// PASTE YOUR ETHEREAL CREDENTIALS HERE
+const EMAIL_USER = 'joaquin.farrell@ethereal.email';
+const EMAIL_PASS = '5nsrQGnEeAjQHNY8E3';
 
-const supabase = createClient(
-  process.env.SUPABASE_URL || '',
-  process.env.SUPABASE_KEY || ''
-);
+const transporter = nodemailer.createTransport({
+  host: 'smtp.ethereal.email',
+  port: 587,
+  auth: {
+    user: EMAIL_USER,
+    pass: EMAIL_PASS
+  }
+});
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.post('/api/invoices', async (req, res) => {
+// Create invoice
+app.post('/api/invoices', (req, res) => {
   const { client_email, client_name, amount, due_date } = req.body;
-
   if (!client_email || !client_name || !amount || !due_date) {
     return res.status(400).json({ error: 'All fields are required' });
   }
+  db.add({ client_email, client_name, amount, due_date });
+  res.status(201).json({ message: 'Success' });
+});
 
-  const { data, error } = await supabase
-    .from('invoices')
-    .insert([{ client_email, client_name, amount, due_date }])
-    .select();
+// Get invoices
+app.get('/api/invoices', (req, res) => {
+  res.json(db.read().reverse());
+});
 
-  if (error) {
-    console.error("Supabase Error:", error); // THIS WILL PRINT TO VERCEL LOGS
-    return res.status(500).json({ error: error.message });
+// Send Email
+app.post('/api/send-email', async (req, res) => {
+  const { client_email, subject, body } = req.body;
+
+  if (!client_email || !subject || !body) {
+    return res.status(400).json({ error: 'Missing required email fields' });
   }
-  
-  res.status(201).json({ message: 'Invoice created successfully!', invoice: data[0] });
-});
 
-app.get('/api/invoices', async (req, res) => {
-  const { data, error } = await supabase
-    .from('invoices')
-    .select('*')
-    .order('created_at', { ascending: false });
+  try {
+    const info = await transporter.sendMail({
+      from: '"Capy" <capy@ethereal.email>',
+      to: client_email,
+      subject: subject,
+      text: body,
+    });
 
-  if (error) {
-    console.error("Supabase Error:", error); // THIS WILL PRINT TO VERCEL LOGS
-    return res.status(500).json({ error: error.message });
+    console.log("Email sent! Preview URL: %s", nodemailer.getTestMessageUrl(info));
+    res.status(200).json({ success: true, previewUrl: nodemailer.getTestMessageUrl(info) });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Failed to send email' });
   }
-  
-  res.json(data);
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Capy. running on http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`🚀 Capy. running on http://localhost:${PORT}`));

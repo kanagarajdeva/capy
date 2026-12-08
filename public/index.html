@@ -3,357 +3,211 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Capy.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <title>capy.</title>
   <style>
-    :root {
-      --black: #050505;
-      --white: #ffffff;
-      --gray: #e5e5e5;
-      --dark-gray: #1a1a1a;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Space Mono', monospace;
-      background-color: var(--white);
-      color: var(--black);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* --- CAPYBARA CSS ART --- */
-    .capy-container {
-      margin-top: 40px;
-      margin-bottom: 20px;
-      display: flex;
-      justify-content: center;
-      animation: float 4s ease-in-out infinite;
-    }
-
-    @keyframes float {
-      0% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-      100% { transform: translateY(0px); }
-    }
-
-    .capybara {
-      width: 120px;
-      height: 120px;
-      background-color: var(--black);
-      position: relative;
-      border-radius: 40px 40px 20px 20px;
-      box-shadow: 8px 8px 0px var(--gray);
-    }
-
-    /* Ears */
-    .capybara::before, .capybara::after {
-      content: '';
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      background-color: var(--black);
-      border-radius: 50%;
-      top: -10px;
-    }
-    .capybara::before { left: 15px; }
-    .capybara::after { right: 15px; }
-
-    /* Eyes */
-    .eye {
-      width: 12px;
-      height: 12px;
-      background-color: var(--white);
-      border-radius: 50%;
-      position: absolute;
-      top: 40px;
-    }
-    .eye.left { left: 30px; }
-    .eye.right { right: 30px; }
+    :root { --black: #000000; --white: #ffffff; --gray: #f0f0f0; --red: #ff0000; --orange: #ff9900; --blue: #0000ff; }
+    body.dark-mode { --black: #ffffff; --white: #000000; --gray: #1a1a1a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+    body { background: var(--white); color: var(--black); display: flex; flex-direction: column; align-items: center; min-height: 100vh; transition: background 0.3s, color 0.3s; }
     
-    .eye::after {
-      content: '';
-      width: 4px;
-      height: 4px;
-      background-color: var(--black);
-      border-radius: 50%;
-      position: absolute;
-      top: 4px;
-      left: 4px;
-      animation: blink 5s infinite;
-    }
+    .theme-toggle { position: absolute; top: 20px; right: 20px; background: var(--white); color: var(--black); border: 2px solid var(--black); padding: 10px 15px; font-size: 1.2rem; cursor: pointer; box-shadow: 4px 4px 0px var(--black); transition: all 0.2s; font-weight: bold; z-index: 100; }
+    .theme-toggle:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px var(--black); }
 
-    @keyframes blink {
-      0%, 96%, 98% { transform: scaleY(1); }
-      97% { transform: scaleY(0); }
-    }
+    .capy-pixel { width: 100px; height: 100px; background: var(--black); position: relative; margin-top: 50px; border-radius: 30px 30px 10px 10px; box-shadow: 10px 10px 0px var(--gray); animation: float 3s ease-in-out infinite; transition: background 0.3s, box-shadow 0.3s; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .capy-pixel::before, .capy-pixel::after { content: ''; position: absolute; width: 15px; height: 15px; background: var(--black); border-radius: 50%; top: -8px; transition: background 0.3s; }
+    .capy-pixel::before { left: 15px; } .capy-pixel::after { right: 15px; }
+    .eye { width: 10px; height: 10px; background: var(--white); border-radius: 50%; position: absolute; top: 35px; transition: background 0.3s; }
+    .eye.left { left: 25px; } .eye.right { right: 25px; }
+    .eye::after { content: ''; width: 4px; height: 4px; background: var(--black); border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: background 0.3s; }
 
-    /* Nose */
-    .nose {
-      width: 24px;
-      height: 12px;
-      background-color: var(--white);
-      border-radius: 12px;
-      position: absolute;
-      bottom: 30px;
-      left: 48px;
-    }
+    .container { width: 100%; max-width: 800px; padding: 20px; z-index: 10; margin-bottom: 50px; }
+    h1 { font-size: 3.5rem; text-align: center; letter-spacing: -3px; margin-bottom: 5px; text-transform: lowercase; font-weight: 900; }
+    h1 span { color: var(--black); } 
+    .subtitle { text-align: center; color: var(--black); opacity: 0.6; margin-bottom: 40px; font-style: italic; }
 
-    /* --- MAIN LAYOUT --- */
-    .container {
-      width: 100%;
-      max-width: 800px;
-      padding: 20px;
-      z-index: 10;
-    }
-
-    h1 {
-      font-size: 3rem;
-      font-weight: 700;
-      text-align: center;
-      letter-spacing: -2px;
-      margin-bottom: 10px;
-      text-transform: lowercase;
-    }
-
-    h1 span {
-      color: var(--white);
-      background-color: var(--black);
-      padding: 0 10px;
-    }
-
-    .subtitle {
-      text-align: center;
-      font-size: 1rem;
-      color: var(--dark-gray);
-      margin-bottom: 40px;
-      font-style: italic;
-    }
-
-    .card {
-      background: var(--white);
-      border: 2px solid var(--black);
-      padding: 30px;
-      margin-bottom: 30px;
-      box-shadow: 8px 8px 0px var(--black);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
+    .card { background: var(--white); border: 3px solid var(--black); padding: 30px; margin-bottom: 30px; box-shadow: 8px 8px 0px var(--black); transition: transform 0.2s, box-shadow 0.2s, background 0.3s; }
+    .card:hover { transform: translate(-4px, -4px); box-shadow: 12px 12px 0px var(--black); }
+    h2 { font-size: 1.2rem; margin-bottom: 20px; text-transform: uppercase; border-bottom: 3px solid var(--black); padding-bottom: 10px; }
     
-    .card:nth-child(2) { animation-delay: 0.1s; }
-    .card:nth-child(3) { animation-delay: 0.2s; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    input { padding: 12px; border: 2px solid var(--black); font-size: 1rem; outline: none; background: var(--gray); color: var(--black); transition: background 0.3s, border 0.3s, color 0.3s; }
+    input:focus { background: var(--white); }
+    button[type="submit"] { grid-column: 1 / -1; padding: 15px; background: var(--black); color: var(--white); border: 2px solid var(--black); font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.2s; }
+    button[type="submit"]:hover { background: var(--white); color: var(--black); }
+    
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px; border-bottom: 2px solid var(--black); font-size: 0.9rem; }
+    th { text-transform: uppercase; }
+    
+    .status-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; border: 2px solid currentColor; }
+    .btn-preview { background: transparent; color: var(--black); border: 2px solid var(--black); padding: 6px 10px; font-size: 0.75rem; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: all 0.2s; box-shadow: 2px 2px 0px var(--black); }
+    .btn-preview:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px var(--black); background: var(--gray); }
 
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    #emailModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 999; justify-content: center; align-items: center; }
+    .modal-content { background: var(--white); color: var(--black); border: 3px solid var(--black); padding: 30px; width: 90%; max-width: 500px; box-shadow: 12px 12px 0px var(--black); }
+    .modal-content textarea { width: 100%; height: 200px; margin: 15px 0; padding: 10px; border: 2px solid var(--black); font-family: inherit; font-size: 0.9rem; background: var(--gray); color: var(--black); resize: none; }
+    
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-send { flex: 2; padding: 12px; background: var(--black); color: var(--white); border: 2px solid var(--black); font-weight: bold; cursor: pointer; text-transform: uppercase; }
+    .btn-send:hover { background: var(--white); color: var(--black); }
+    .btn-close { flex: 1; padding: 12px; background: transparent; color: var(--black); border: 2px solid var(--black); font-weight: bold; cursor: pointer; text-transform: uppercase; }
 
-    .card:hover {
-      transform: translate(-4px, -4px);
-      box-shadow: 12px 12px 0px var(--black);
-    }
-
-    h2 {
-      font-size: 1.2rem;
-      margin-bottom: 20px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      border-bottom: 2px solid var(--black);
-      padding-bottom: 10px;
-    }
-
-    form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .full-width {
-      grid-column: 1 / -1;
-    }
-
-    input {
-      font-family: inherit;
-      background: var(--white);
-      border: 2px solid var(--black);
-      padding: 12px;
-      font-size: 1rem;
-      outline: none;
-      transition: background 0.2s;
-    }
-
-    input:focus {
-      background: var(--gray);
-    }
-
-    button {
-      font-family: inherit;
-      grid-column: 1 / -1;
-      background: var(--black);
-      color: var(--white);
-      border: 2px solid var(--black);
-      padding: 15px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      transition: all 0.2s;
-    }
-
-    button:hover {
-      background: var(--white);
-      color: var(--black);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 15px 10px;
-      border-bottom: 2px solid var(--gray);
-      font-size: 0.95rem;
-    }
-
-    th {
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      border-bottom: 2px solid var(--black);
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    .status-PENDING { 
-      color: var(--black); 
-      font-weight: bold;
-    }
-    .status-PAID { 
-      color: var(--white);
-      background: var(--black);
-      padding: 2px 6px;
-      font-size: 0.8rem;
-    }
-
-    /* Mobile responsive */
-    @media (max-width: 600px) {
-      form { grid-template-columns: 1fr; }
-      h1 { font-size: 2.5rem; }
-    }
+    @media (max-width: 600px) { form { grid-template-columns: 1fr; } th, td { font-size: 0.8rem; padding: 8px; } }
   </style>
 </head>
 <body>
-  <div class="capy-container">
-    <div class="capybara">
-      <div class="eye left"></div>
-      <div class="eye right"></div>
-      <div class="nose"></div>
-    </div>
-  </div>
-
+  <button class="theme-toggle" id="themeToggle" title="Toggle Theme">🌙</button>
+  <div class="capy-pixel"><div class="eye left"></div><div class="eye right"></div></div>
   <div class="container">
     <h1>capy<span>.</span></h1>
     <p class="subtitle">The polite way to enforce late fees.</p>
-
     <div class="card">
       <h2>New Invoice</h2>
       <form id="invoiceForm">
-        <div class="form-group">
-          <input type="text" id="clientName" placeholder="Client Name" required>
-        </div>
-        <div class="form-group">
-          <input type="email" id="clientEmail" placeholder="Client Email" required>
-        </div>
-        <div class="form-group">
-          <input type="number" id="amount" placeholder="Amount ($)" required>
-        </div>
-        <div class="form-group">
-          <input type="date" id="dueDate" required>
-        </div>
+        <input type="text" id="clientName" placeholder="Client Name" required>
+        <input type="email" id="clientEmail" placeholder="Client Email" required>
+        <input type="number" id="amount" placeholder="Amount ($)" required>
+        <input type="date" id="dueDate" required>
         <button type="submit">Create Invoice</button>
       </form>
     </div>
-
     <div class="card">
       <h2>Active Invoices</h2>
       <table>
-        <thead>
-          <tr>
-            <th>Client</th>
-            <th>Amount</th>
-            <th>Due Date</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="invoiceList">
-          <!-- Invoices go here -->
-        </tbody>
+        <thead><tr><th>Client</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="invoiceList"></tbody>
       </table>
     </div>
   </div>
-
+  <div id="emailModal">
+    <div class="modal-content">
+      <h2>Preview Reminder</h2>
+      <textarea id="emailContent" readonly></textarea>
+      <div class="modal-actions">
+        <button class="btn-send" id="sendEmailBtn">Send Email</button>
+        <button class="btn-close" onclick="document.getElementById('emailModal').style.display='none'">Close</button>
+      </div>
+    </div>
+  </div>
   <script>
+    const themeToggleBtn = document.getElementById('themeToggle');
+    themeToggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      themeToggleBtn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    });
+
+    function getCleanDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    let currentEmailData = { email: "", subject: "", body: "" };
+
+    window.showPreview = function(clientName, amount, dueDate, id, clientEmail) {
+      const todayStr = getCleanDate(new Date());
+      const todayDate = new Date(todayStr);
+      const dDate = new Date(dueDate);
+      const diffDays = Math.floor((todayDate - dDate) / (1000 * 60 * 60 * 24));
+      
+      let text = "";
+      let subject = "";
+      if (diffDays > 3) {
+        subject = "URGENT: Late Fee Applied to Your Invoice";
+        text = `Hi ${clientName},\n\nOur records show that Invoice #${id} for $${amount} is now ${diffDays} days past due.\n\nAs per our agreement, a 2% late fee has been applied. Please remit payment immediately to avoid further penalties.\n\nThank you,\n[Your Name]`;
+      } else if (diffDays > 0) {
+        subject = "Friendly Reminder: Past Due Invoice";
+        text = `Hi ${clientName},\n\nJust a friendly reminder that Invoice #${id} for $${amount} was due ${diffDays} day(s) ago.\n\nIf you've already sent the payment, please disregard this message.\n\nBest regards,\n[Your Name]`;
+      } else if (diffDays === 0) {
+        subject = "Invoice Due Today";
+        text = `Hi ${clientName},\n\nThis is a quick note to let you know that Invoice #${id} for $${amount} is due today.\n\nThank you,\n[Your Name]`;
+      } else {
+        subject = "Courtesy Reminder: Upcoming Invoice";
+        text = `Hi ${clientName},\n\nThis is a courtesy reminder that Invoice #${id} for $${amount} is due on ${dueDate}.\n\nThank you,\n[Your Name]`;
+      }
+      
+      currentEmailData = { email: clientEmail, subject: subject, body: text };
+
+      document.getElementById('emailContent').value = `Subject: ${subject}\n\n${text}`;
+      document.getElementById('emailModal').style.display = 'flex';
+    }
+
+    document.getElementById('sendEmailBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('sendEmailBtn');
+      btn.textContent = "Sending...";
+      
+      try {
+        const res = await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentEmailData)
+        });
+        
+        if (res.ok) {
+          btn.textContent = "Sent! ✅";
+          setTimeout(() => { 
+            document.getElementById('emailModal').style.display='none'; 
+            btn.textContent = "Send Email";
+          }, 2000);
+        } else {
+          btn.textContent = "Failed ❌";
+          setTimeout(() => { btn.textContent = "Send Email"; }, 2000);
+        }
+      } catch (e) {
+        btn.textContent = "Error ❌";
+        setTimeout(() => { btn.textContent = "Send Email"; }, 2000);
+      }
+    });
+
     async function loadInvoices() {
       const res = await fetch('/api/invoices');
       const invoices = await res.json();
       const tbody = document.getElementById('invoiceList');
-      tbody.innerHTML = '';
-      
-      if (invoices.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: #888;">No invoices yet. Capy is waiting.</td></tr>`;
+      if (!invoices.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No invoices yet.</td></tr>';
         return;
       }
-
+      const todayStr = getCleanDate(new Date());
+      const todayDate = new Date(todayStr);
+      tbody.innerHTML = '';
       invoices.forEach(inv => {
-        tbody.innerHTML += `
-          <tr>
-            <td>${inv.client_name}</td>
-            <td>$${inv.amount}</td>
-            <td>${inv.due_date}</td>
-            <td class="status-${inv.status}">${inv.status}</td>
-          </tr>
-        `;
+        const cleanDueDate = inv.due_date.split('T')[0];
+        const dueDate = new Date(cleanDueDate);
+        const diffDays = Math.floor((todayDate - dueDate) / (1000 * 60 * 60 * 24));
+        
+        let statusText = "PENDING";
+        let statusColor = "var(--black)";
+        if (diffDays > 3) { statusText = "LATE FEE"; statusColor = "var(--red)"; }
+        else if (diffDays > 0) { statusText = "NUDGE"; statusColor = "var(--orange)"; }
+        else if (diffDays === 0) { statusText = "DUE TODAY"; statusColor = "var(--blue)"; }
+        
+        tbody.innerHTML += `<tr>
+          <td>${inv.client_name}</td>
+          <td>$${inv.amount}</td>
+          <td>${cleanDueDate}</td>
+          <td><span class="status-badge" style="color: ${statusColor};">${statusText}</span></td>
+          <td><button class="btn-preview" onclick="showPreview('${inv.client_name}', '${inv.amount}', '${cleanDueDate}', '${inv.id}', '${inv.client_email}')">Preview</button></td>
+        </tr>`;
       });
     }
 
     document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const data = {
-        client_name: document.getElementById('clientName').value,
-        client_email: document.getElementById('clientEmail').value,
-        amount: document.getElementById('amount').value,
-        due_date: document.getElementById('dueDate').value
-      };
-
       await fetch('/api/invoices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          client_name: document.getElementById('clientName').value,
+          client_email: document.getElementById('clientEmail').value,
+          amount: document.getElementById('amount').value,
+          due_date: document.getElementById('dueDate').value
+        })
       });
-
       e.target.reset();
       loadInvoices();
     });
-
     loadInvoices();
   </script>
 </body>
